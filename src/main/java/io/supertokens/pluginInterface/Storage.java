@@ -62,6 +62,16 @@ public interface Storage {
 
     void initFileLogging(String infoLogPath, String errorLogPath, OtelProvider otelProvider);
 
+    /**
+     * Hands the core's OtelProvider to this storage so it can emit DB spans, operation
+     * durations and connection-pool metrics. The core calls this before
+     * {@link #initStorage(boolean, List)}, so instrumented pools exist from the first query.
+     * Defaults to a no-op; implementations that support OpenTelemetry should override it and
+     * stash the provider (null means telemetry is unavailable).
+     */
+    default void setOtelProvider(OtelProvider otelProvider) {
+    }
+
     void stopLogging();
 
     // load tables and create connection pools
