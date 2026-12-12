@@ -10,8 +10,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [11.3.2]
 
-- Adds `ActiveUsersSQLStorage.rollupLastActiveFromActivityLogBatch_Transaction` (fold a window in batches of users; the
-  default folds it in one go) and `LastActiveRollupBatch`.
+- Adds `ActiveUsersSQLStorage.rollupLastActiveFromActivityLogBatch_Transaction` (fold a window in batches of users) and
+  `LastActiveRollupBatch`. It is abstract, so every storage implementing `ActiveUsersSQLStorage` must implement it.
 
 ## [11.3.1]
 

@@ -63,16 +63,13 @@ public interface ActiveUsersSQLStorage extends ActiveUsersStorage, SQLStorage {
      * finishes the window also runs the reconcile and returns {@link LastActiveRollupBatch.Outcome#DONE}; a full
      * batch returns {@link LastActiveRollupBatch.Outcome#MORE} with its last user as the next cursor.
      * <p>
-     * The default folds the whole window in one go, for storages that don't batch.
+     * A storage that doesn't need batching (e.g. a small single-instance store) may fold the whole window in one
+     * call and return {@link LastActiveRollupBatch.Outcome#DONE}.
      */
-    default LastActiveRollupBatch rollupLastActiveFromActivityLogBatch_Transaction(TransactionConnection con,
-                                                                               long windowStartMillis,
-                                                                               long windowEndMillis,
-                                                                               LastActiveRollupBatch after,
-                                                                               int maxUsers)
-            throws StorageQueryException {
-        return rollupLastActiveFromActivityLog_Transaction(con, windowStartMillis, windowEndMillis)
-                ? LastActiveRollupBatch.done()
-                : LastActiveRollupBatch.skipped();
-    }
+    LastActiveRollupBatch rollupLastActiveFromActivityLogBatch_Transaction(TransactionConnection con,
+                                                                       long windowStartMillis,
+                                                                       long windowEndMillis,
+                                                                       LastActiveRollupBatch after,
+                                                                       int maxUsers)
+            throws StorageQueryException;
 }
