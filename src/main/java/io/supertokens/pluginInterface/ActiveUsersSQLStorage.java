@@ -54,4 +54,25 @@ public interface ActiveUsersSQLStorage extends ActiveUsersStorage, SQLStorage {
     boolean rollupLastActiveFromActivityLog_Transaction(TransactionConnection con, long windowStartMillis,
                                                         long windowEndMillis)
             throws StorageQueryException;
+
+    /**
+     * One batch of {@link #rollupLastActiveFromActivityLog_Transaction(TransactionConnection, long, long)}: folds at
+     * most {@code maxUsers} of the window's users, the next ones after {@code after} in (app id, user id) order
+     * ({@code null} for the first batch), so a caller can commit a window with many active users in several
+     * short transactions. Each batch takes the storage's rollup lock like the unbatched fold. The batch that
+     * finishes the window also runs the reconcile and returns {@link LastActiveRollupBatch.Outcome#DONE}; a full
+     * batch returns {@link LastActiveRollupBatch.Outcome#MORE} with its last user as the next cursor.
+     * <p>
+     * The default folds the whole window in one go, for storages that don't batch.
+     */
+    default LastActiveRollupBatch rollupLastActiveFromActivityLogBatch_Transaction(TransactionConnection con,
+                                                                               long windowStartMillis,
+                                                                               long windowEndMillis,
+                                                                               LastActiveRollupBatch after,
+                                                                               int maxUsers)
+            throws StorageQueryException {
+        return rollupLastActiveFromActivityLog_Transaction(con, windowStartMillis, windowEndMillis)
+                ? LastActiveRollupBatch.done()
+                : LastActiveRollupBatch.skipped();
+    }
 }
