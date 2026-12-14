@@ -20,10 +20,12 @@ import io.supertokens.pluginInterface.emailpassword.exceptions.DuplicateEmailExc
 import io.supertokens.pluginInterface.authRecipe.exceptions.UnknownUserIdException;
 import io.supertokens.pluginInterface.exceptions.StorageQueryException;
 import com.google.gson.JsonObject;
+import io.supertokens.pluginInterface.multitenancy.AppIdentifier;
 import io.supertokens.pluginInterface.multitenancy.MultitenancyStorage;
 import io.supertokens.pluginInterface.multitenancy.TenantConfig;
 import io.supertokens.pluginInterface.multitenancy.TenantIdentifier;
 import io.supertokens.pluginInterface.multitenancy.exceptions.DuplicateClientTypeException;
+import io.supertokens.pluginInterface.multitenancy.exceptions.DuplicateTenantException;
 import io.supertokens.pluginInterface.multitenancy.exceptions.DuplicateThirdPartyIdException;
 import io.supertokens.pluginInterface.multitenancy.exceptions.TenantOrAppNotFoundException;
 import io.supertokens.pluginInterface.passwordless.exception.DuplicatePhoneNumberException;
@@ -63,4 +65,20 @@ public interface MultitenancySQLStorage extends MultitenancyStorage, SQLStorage 
     void overwriteTenantConfig_Transaction(TransactionConnection con, TenantConfig config)
             throws TenantOrAppNotFoundException, DuplicateThirdPartyIdException, DuplicateClientTypeException,
             StorageQueryException;
+
+    // Connection-taking counterparts of createTenant and the delete*InBaseStorage methods: same writes, errors and
+    // return values, committed (or rolled back) with the caller's transaction.
+    void createTenant_Transaction(TransactionConnection con, TenantConfig config)
+            throws DuplicateTenantException, DuplicateThirdPartyIdException, DuplicateClientTypeException,
+            StorageQueryException;
+
+    boolean deleteTenantInfoInBaseStorage_Transaction(TransactionConnection con, TenantIdentifier tenantIdentifier)
+            throws StorageQueryException;
+
+    boolean deleteAppInfoInBaseStorage_Transaction(TransactionConnection con, AppIdentifier appIdentifier)
+            throws StorageQueryException;
+
+    boolean deleteConnectionUriDomainInfoInBaseStorage_Transaction(TransactionConnection con,
+                                                                    String connectionUriDomain)
+            throws StorageQueryException;
 }
