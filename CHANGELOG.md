@@ -8,6 +8,14 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [11.4.0]
+
+- Adds `SQLStorage.publishCacheInvalidation_Transaction` and `SQLStorage.subscribeToCacheInvalidations` (with
+  `CacheInvalidationListener` and `CacheInvalidationSubscription`), so a core instance can tell the others that
+  share a database to reload what they cache. Both abstract.
+- Adds `_Transaction` twins of `createTenant`, `deleteTenantInfoInBaseStorage`, `deleteAppInfoInBaseStorage` and
+  `deleteConnectionUriDomainInfoInBaseStorage` to `MultitenancySQLStorage`. All abstract.
+
 ## [11.3.1]
 
 - Adds a bounded `ActiveUsersSQLStorage.rollupLastActiveFromActivityLog_Transaction(con, windowStart, windowEnd)`

@@ -19,6 +19,8 @@ package io.supertokens.pluginInterface.sqlStorage;
 
 import io.supertokens.pluginInterface.KeyValueInfo;
 import io.supertokens.pluginInterface.Storage;
+import io.supertokens.pluginInterface.cacheInvalidation.CacheInvalidationListener;
+import io.supertokens.pluginInterface.cacheInvalidation.CacheInvalidationSubscription;
 import io.supertokens.pluginInterface.exceptions.StorageQueryException;
 import io.supertokens.pluginInterface.exceptions.StorageTransactionLogicException;
 import io.supertokens.pluginInterface.multitenancy.TenantIdentifier;
@@ -35,6 +37,24 @@ public interface SQLStorage extends Storage {
                                  KeyValueInfo info) throws StorageQueryException, TenantOrAppNotFoundException;
 
     KeyValueInfo getKeyValue_Transaction(TenantIdentifier tenantIdentifier, TransactionConnection con, String key)
+            throws StorageQueryException;
+
+    /**
+     * Publishes a cache invalidation message to the other core instances subscribed to this storage
+     * ({@link #subscribeToCacheInvalidations}). It is delivered only if the caller's transaction commits, after the
+     * commit. The payload is a short hint (no data, no secrets); a storage that has no notification mechanism
+     * ignores it.
+     */
+    void publishCacheInvalidation_Transaction(TransactionConnection con, String payload)
+            throws StorageQueryException;
+
+    /**
+     * Subscribes to the cache invalidation messages published on this storage, including the caller's own. The
+     * storage keeps a dedicated connection for it and reconnects when it drops. Closing the storage closes its
+     * subscriptions. A storage that has no notification mechanism returns a subscription that never calls the
+     * listener.
+     */
+    CacheInvalidationSubscription subscribeToCacheInvalidations(CacheInvalidationListener listener)
             throws StorageQueryException;
 
     interface TransactionLogic<T> {
