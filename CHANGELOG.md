@@ -8,6 +8,19 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [11.5.0]
+
+- Adds `Storage.initStorage(shouldWait, tenantIdentifiers, StorageInitMode)` with the `StorageInitMode` enum
+  (`READ_WRITE`, `READ_ONLY`), for a core that runs in read-only mode. A storage that supports `READ_ONLY` creates
+  only its connection pools and neither creates nor migrates schema nor registers tenants, and should open the
+  connections so that they refuse writes. The default implementation calls the two-argument `initStorage` for
+  `READ_WRITE`, so existing storages do not need to change, and throws a `DbInitException` for `READ_ONLY`, so that
+  the core refuses to start in read-only mode with a storage that does not support it.
+- Adds `SessionSQLStorage.getSessionInfo`: what `getSessionInfo_Transaction` returns, read in a transaction that
+  neither locks the session row nor can write anything, for a core in read-only mode. It has a default
+  implementation that throws, so existing storages do not need to change; a storage that supports `READ_ONLY`
+  implements it.
+
 ## [11.4.0]
 
 - Adds `SQLStorage.publishCacheInvalidation_Transaction` and `SQLStorage.subscribeToCacheInvalidations` (with

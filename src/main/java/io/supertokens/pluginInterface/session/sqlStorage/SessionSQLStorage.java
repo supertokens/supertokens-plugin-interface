@@ -53,6 +53,24 @@ public interface SessionSQLStorage extends SessionStorage, SQLStorage {
                                            String sessionHandle)
             throws StorageQueryException;
 
+    /**
+     * What {@link #getSessionInfo_Transaction} returns, read in a transaction that neither locks the session row
+     * nor can write anything: for a core in read-only mode (see {@code Storage.initStorage} with
+     * {@code StorageInitMode.READ_ONLY}), whose database refuses both. All of it is read in one snapshot, and the
+     * session's user id is resolved the same way, so it is the one the refresh API reports: for a linked login
+     * method the primary user's id.
+     *
+     * <p>The default throws an {@link UnsupportedOperationException}, because a storage that does not know this
+     * method cannot be asked for it: a core in read-only mode then answers a refresh with 503.
+     *
+     * @return the session, or null when there is none with this handle
+     * @throws StorageQueryException if it cannot be read
+     */
+    default SessionInfo getSessionInfo(TenantIdentifier tenantIdentifier, String sessionHandle)
+            throws StorageQueryException {
+        throw new UnsupportedOperationException(getClass().getName() + " does not implement getSessionInfo");
+    }
+
     // prevRefreshTokenHash2 and refreshTokenRotatedAt record refresh-token rotation state. Like
     // refreshTokenHash2 and expiry, these are WRITE-VERBATIM params: the implementation sets each column to
     // the exact value passed and does NOT treat null as "leave the column unchanged". A caller performing a
