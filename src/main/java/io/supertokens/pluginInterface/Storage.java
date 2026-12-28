@@ -68,6 +68,37 @@ public interface Storage {
     void initStorage(boolean shouldWait, List<TenantIdentifier> tenantIdentifiers) throws DbInitException;
 
     /**
+     * Same as {@link #initStorage(boolean, List)}, and tells the storage how the core process that owns it uses it.
+     *
+     * <p>{@link StorageInitMode#READ_WRITE} is the normal case and must behave exactly like the two-argument method.
+     * In {@link StorageInitMode#READ_ONLY} the core never writes to this storage, so initialising must only create
+     * the connection pools: the storage must not create or migrate schema, must not register the tenants in the
+     * database and must not write anything else. The schema and the tenants are expected to exist already (for
+     * example because this core reads from a replica of a database that read-write cores maintain). The core still
+     * calls {@link #verifySchema(boolean)} afterwards, so a missing schema is reported the same way as in read-write
+     * mode. The mode applies for the lifetime of the storage, including when a pool is re-created after it was closed.
+     * A storage that can should also open the connections of {@link StorageInitMode#READ_ONLY} so that they refuse
+     * writes: the core does not write in this mode, and that makes sure of it also when such a core is pointed at a
+     * database that accepts writes.
+     *
+     * <p>The default implementation calls the two-argument method for {@link StorageInitMode#READ_WRITE}, so a storage
+     * that does not override it keeps its current behaviour. For {@link StorageInitMode#READ_ONLY} it throws a
+     * {@link DbInitException}: initialising as usual writes, so the core in read-only mode has to fail to start with
+     * such a storage rather than write.
+     *
+     * @param initMode how the core process uses this storage
+     * @throws DbInitException if the storage cannot be initialised in the requested mode, or does not support it
+     */
+    default void initStorage(boolean shouldWait, List<TenantIdentifier> tenantIdentifiers, StorageInitMode initMode)
+            throws DbInitException {
+        if (initMode == StorageInitMode.READ_ONLY) {
+            throw new DbInitException(getClass().getName() + " does not support read-only mode: it does not " +
+                    "implement initStorage with a StorageInitMode.");
+        }
+        initStorage(shouldWait, tenantIdentifiers);
+    }
+
+    /**
      * Verifies that the database behind this storage has every table and column this version of the storage reads
      * or writes. The core calls this once per storage after its first successful {@link #initStorage} - at process
      * startup for the base storage and when a tenant storage is first loaded. It is deliberately NOT part of
